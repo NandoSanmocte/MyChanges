@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project SILONG - Shelter & Safety</title>
+
+  <link rel="stylesheet" href="silong-style.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="logo-section">
+        <div class="logo">
+          <i class="fas fa-shield-alt"></i>
+          <span>Project SILONG</span>
+        </div>
+        <p class="tagline">Take Shelter • Stay Safe • Stay Connected</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="emergency-btn" id="emergencyBtn">
+          <i class="fas fa-phone"></i>
+          Emergency
+        </button>
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i>
+          <span>Guest User</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Weather Dashboard -->
+      <section class="weather-dashboard">
+        <div class="dashboard-header">
+          <h2><i class="fas fa-cloud-sun"></i> Weather & Safety Status</h2>
+          <div class="last-updated">
+            Last updated: <span id="lastUpdated">Just now</span>
+          </div>
+        </div>
+
+        <div class="weather-grid">
+          <div class="weather-card current-weather">
+            <div class="card-header">
+              <h3>Current Conditions</h3>
+              <i class="fas fa-sun weather-icon"></i>
+            </div>
+            <div class="weather-info">
+              <div class="temperature">32°C</div>
+              <div class="condition">Partly Cloudy</div>
+              <div class="humidity">Humidity: 75%</div>
+            </div>
+          </div>
+
+          <div class="weather-card heat-index">
+            <div class="card-header">
+              <h3>Heat Index</h3>
+              <i class="fas fa-thermometer-half"></i>
+            </div>
+            <div class="heat-info">
+              <div class="heat-level high">38°C</div>
+              <div class="heat-status">High Risk</div>
+              <div class="recommendation">
+                Stay hydrated! Drink water frequently
+              </div>
+            </div>
+          </div>
+
+          <div class="weather-card forecast">
+            <div class="card-header">
+              <h3>3-Day Forecast</h3>
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="forecast-items">
+              <div class="forecast-item">
+                <div class="day">Today</div>
+                <div class="forecast-temp">32°C</div>
+                <div class="forecast-condition">Partly Cloudy</div>
+              </div>
+              <div class="forecast-item">
+                <div class="day">Tomorrow</div>
+                <div class="forecast-temp">28°C</div>
+                <div class="forecast-condition">Heavy Rain</div>
+              </div>
+              <div class="forecast-item">
+                <div class="day">Day 3</div>
+                <div class="forecast-temp">30°C</div>
+                <div class="forecast-condition">Light Rain</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navigation Panel -->
+      <section class="navigation-panel">
+        <div class="nav-header">
+          <h2><i class="fas fa-compass"></i> Navigation</h2>
+        </div>
+        <div class="nav-grid">
+          <button class="nav-btn" id="findShelterBtn">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Find Nearest Shelter</span>
+          </button>
+          <button class="nav-btn" id="toggleEvacuationSites">
+            <i class="fas fa-list"></i>
+            <span>Evacuation Sites</span>
+          </button>
+          <button class="nav-btn" id="addSiteBtn">
+            <i class="fas fa-plus"></i>
+            <span>Add Evacuation Site</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Safety Status -->
+      <section class="safety-status">
+        <div class="status-header">
+          <h2><i class="fas fa-exclamation-triangle"></i> Safety Status</h2>
+        </div>
+        <div class="status-grid">
+          <div class="status-card heat-status">
+            <div class="status-indicator safe" id="heatIndicator"></div>
+            <h3>Heat Risk</h3>
+            <p id="heatRiskText">Calculating...</p>
+            <small id="heatDetail">—</small>
+          </div>
+          <div class="status-card rain-status">
+            <div class="status-indicator safe" id="rainIndicator"></div>
+            <h3>Rain Risk</h3>
+            <p id="rainRiskText">Calculating...</p>
+            <small id="rainDetail">—</small>
+          </div>
+          <div class="status-card wind-status">
+            <div class="status-indicator safe" id="windIndicator"></div>
+            <h3>Wind Advisory</h3>
+            <p id="windRiskText">Calculating...</p>
+            <small id="windDetail">—</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daily Recommendations -->
+      <section class="daily-recommendations">
+        <h2><i class="fas fa-lightbulb"></i> Daily Recommendations</h2>
+        <div class="recommendation-card">
+          <div class="recommendation-icon">
+            <i class="fas fa-tint"></i>
+          </div>
+          <div class="recommendation-content">
+            <h3>Stay Hydrated!</h3>
+            <p>
+              With the current heat index of 38°C, make sure to drink at least 8
+              glasses of water today. Carry a water bottle with you!
+            </p>
+          </div>
+        </div>
+
+        <div class="recommendation-card">
+          <div class="recommendation-icon">
+            <i class="fas fa-umbrella"></i>
+          </div>
+          <div class="recommendation-content">
+            <h3>Bring an Umbrella</h3>
+            <p>
+              Heavy rain is expected tomorrow. Don't forget to bring your
+              umbrella and waterproof gear!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evacuation Centers -->
+      <section
+        class="evacuation-centers"
+        id="evacuationCentersSection"
+        style="display: none"
+      >
+        <div class="centers-header">
+          <h2><i class="fas fa-home"></i> Evacuation Centers</h2>
+          <div class="centers-controls">
+            <button class="control-btn" id="prevBtn" disabled>
+              <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <span class="page-info"
+              >Page <span id="currentPage">1</span> of
+              <span id="totalPages">1</span></span
+            >
+            <button class="control-btn" id="nextBtn">
+              Next <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="centers-list" id="centersList"></div>
+      </section>
+
+      <!-- Government Free Ride Map -->
+      <section class="transportation-map">
+        <div class="centers-header">
+          <h2><i class="fas fa-bus"></i> Government Free Ride Map</h2>
+          <div class="transport-controls">
+            <button class="control-btn" id="showTransportRoutes">
+              <i class="fas fa-route"></i> Show Routes
+            </button>
+            <button class="control-btn" id="showPickupPoints">
+              <i class="fas fa-map-marker-alt"></i> Pickup Points
+            </button>
+          </div>
+        </div>
+
+        <div class="map-container" id="transportMapContainer">
+          <div id="transportMap" class="interactive-map"></div>
+        </div>
+
+        <div class="transport-info">
+          <div class="info-card">
+            <h3><i class="fas fa-info-circle"></i> Free Transportation</h3>
+            <p>
+              Government-provided free rides to evacuation centers during
+              emergencies.
+            </p>
+            <ul>
+              <li>Available 24/7 during weather alerts</li>
+              <li>Multiple pickup points across Manila</li>
+              <li>Direct routes to evacuation centers</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evacuation Map -->
+      <section class="evacuation-map">
+        <div class="centers-header">
+          <h2><i class="fas fa-map"></i> Evacuation Map</h2>
+        </div>
+        <div class="map-container" id="mapContainer">
+          <div id="evacuationMap" class="interactive-map"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Edited by Me-->
+  <!-- Emergency Modal -->
+  <div class="modal" id="emergencyModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-phone"></i> Emergency Contacts</h3>
+        <button class="close-btn" id="closeEmergencyModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="emergency-contacts">
+          <div class="contact-item">
+            <div class="contact-info">
+              <h4>National Emergency Hotline</h4>
+              <p>911</p>
+            </div>
+            <button class="call-btn" onclick="callEmergency('911')">
+              <i class="fas fa-copy"></i> Copy 
+            </button>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-info">
+              <h4>Manila Disaster Risk Reduction</h4>
+              <p>+63 2 8527 4961</p>
+            </div>
+            <button class="call-btn" onclick="callEmergency('+63285274961')">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-info">
+              <h4>Philippine Red Cross</h4>
+              <p>143</p>
+            </div>
+            <button class="call-btn" onclick="callEmergency('143')">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-info">
+              <h4>MMDA Emergency</h4>
+              <p>136</p>
+            </div>
+            <button class="call-btn" onclick="callEmergency('136')">
+              <i class="fas fa-copy"></i> Call
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End -->
+
+  <!-- Add Evacuation Site Modal -->
+  <div class="modal" id="addSiteModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-home"></i> Add Evacuation Site</h3>
+        <button class="close-btn" id="closeAddSiteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form class="add-site-form">
+          <div class="form-group">
+            <label for="siteName">Site Name</label>
+            <input
+              type="text"
+              id="siteName"
+              placeholder="e.g. Barangay Hall"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="siteCapacity">Capacity</label>
+            <input
+              type="number"
+              id="siteCapacity"
+              min="1"
+              placeholder="e.g. 300"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="siteCurrent">Current People</label>
+            <input
+              type="number"
+              id="siteCurrent"
+              min="0"
+              placeholder="e.g. 120"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="siteStatus">Status</label>
+            <select id="siteStatus" required>
+              <option value="safe">Available</option>
+              <option value="warning">Moderate Capacity</option>
+              <option value="danger">Near Full</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="siteFacilities">Facilities (comma-separated)</label>
+            <input
+              type="text"
+              id="siteFacilities"
+              placeholder="Medical, Food, Water"
+            />
+          </div>
+          <div class="form-group">
+            <label for="siteLat">Latitude (optional)</label>
+            <input
+              type="number"
+              id="siteLat"
+              step="0.0001"
+              placeholder="e.g. 14.5995"
+            />
+          </div>
+          <div class="form-group">
+            <label for="siteLng">Longitude (optional)</label>
+            <input
+              type="number"
+              id="siteLng"
+              step="0.0001"
+              placeholder="e.g. 120.9842"
+            />
+          </div>
+          <button type="submit" class="submit-btn">Add Site</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to top -->
+    <button id="backToTop" title="Go to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+
+<!-- Edited by me-->
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-layout">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Project SILONG</h4>
+          <p>Ensuring safety and shelter for all Filipinos during weather emergencies.</p>
+        </div>
+
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <p>Emergency: 911</p>
+          <p>Manila DRRM: +63 2 8527 4961</p>
+        </div>
+      </div>
+
+      <div class="footer-banners">
+        <a href="https://ndrrmc.gov.ph" target="_blank">
+          <img src="ndrrmc.png" alt="NDRRMC Logo" />
+        </a>
+        <a href="https://sdgs.un.org/goals" target="_blank">
+          <img src="sdg11.png" alt="SDG Logo" />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2025 Project SILONG. Supporting SDG 11: Sustainable Cities and Communities.</p>
+    </div>
+  </footer>
+
+  <!-- End -->
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="silong-main.js"></script>
+</body>
+</html>
